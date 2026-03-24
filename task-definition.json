@@ -1,0 +1,44 @@
+{
+  "family": "micrometer-cwl-demo-dev",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/micrometer-cwl-demo-dev-ecs-task-execution",
+  "taskRoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/micrometer-cwl-demo-dev-ecs-task",
+  "containerDefinitions": [
+    {
+      "name": "micrometer-cwl-demo",
+      "image": "__ECR_IMAGE_URI__",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "DB_HOST",              "value": "__DB_HOST__" },
+        { "name": "DB_NAME",              "value": "test" },
+        { "name": "DB_USER",              "value": "root" },
+        { "name": "DB_PASSWORD",          "value": "__DB_PASSWORD__" },
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "dev" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/micrometer-cwl-demo-dev",
+          "awslogs-region": "eu-central-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ]
+}

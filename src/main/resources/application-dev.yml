@@ -1,0 +1,10 @@
+management:
+  cloudwatch:
+    metrics:
+      export:
+        enabled: true
+        namespace: Arai/test/Micrometer
+        step: 1m
+  metrics:
+    tags:
+      container: ${HOSTNAME:unknown}
